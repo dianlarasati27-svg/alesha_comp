@@ -173,14 +173,33 @@
                 filterProduk();
             } catch (err) {
                 console.error("Gagal memuat produk:", err);
-                wadah.innerHTML = `
-                    <div class="col-span-full text-center py-10 px-4 bg-red-950/30 border border-red-800/50 rounded-xl">
-                        <p class="text-red-400 font-semibold mb-1">Gagal terhubung ke database produk.</p>
-                        <p class="text-neutral-400 text-xs">Pastikan tabel <b>produk</b> sudah dibuat dan RLS Policy (SELECT) sudah diaktifkan di Supabase.</p>
+                const namaProduk = item.nama || item.id || "Produk Alesha Comp";
+                const badgeFoto = isService ? "Diskon & Bergaransi" : "Garansi 30 Hari";
+
+                wadah.innerHTML += `
+                    <div class="bg-neutral-900 rounded-xl border border-neutral-800 hover:border-red-600/60 overflow-hidden flex flex-col justify-between transition duration-300 group">
+                        <div>
+                            <div class="overflow-hidden bg-black relative">
+                                <img src="${gambar}" alt="${namaProduk}" class="w-full h-44 object-cover group-hover:scale-105 transition duration-300">
+                                <span class="absolute top-2.5 left-2.5 bg-black/80 backdrop-blur text-[11px] font-semibold text-sky-400 border border-sky-400/40 px-2.5 py-0.5 rounded-full">
+                                    ${badgeFoto}
+                                </span>
+                            </div>
+                            <div class="p-4">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-xs text-neutral-400 uppercase tracking-wider">${kategori}</span>
+                                    ${badgeStok}
+                                </div>
+                                <h4 class="font-bold text-white mb-1 leading-snug">${namaProduk}</h4>
+                                <p class="text-neutral-400 text-xs mb-3 leading-relaxed">${keterangan}</p>
+                                <p class="text-sky-400 font-extrabold text-lg">${formatRupiah(item.harga)}</p>
+                            </div>
+                        </div>
+                        <div class="p-4 pt-0">
+                            ${tombol}
+                        </div>
                     </div>
                 `;
-            }
-        }
 
         function setKategori(kat, tombol) {
             kategoriAktif = kat;
