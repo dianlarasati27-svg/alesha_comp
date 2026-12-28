@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Alesha Comp - Laptop Second, Aksesoris & Service | Lampung Tengah</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Library Resmi Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         .glow-red {
             box-shadow: 0 0 20px rgba(220, 38, 38, 0.35);
@@ -97,7 +99,7 @@
                     <span class="w-1.5 h-6 bg-red-600 rounded-full inline-block"></span>
                     Katalog Barang & Layanan
                 </h3>
-                <p class="text-neutral-400 text-sm mt-1">Pilih kategori atau cari laptop, aksesoris, maupun jasa service</p>
+                <p class="text-neutral-400 text-sm mt-1">Stok terupdate otomatis secara online</p>
             </div>
             <!-- Pencarian -->
             <input type="text" id="searchInput" onkeyup="filterProduk()" placeholder="Cari ThinkPad, charger, service..."
@@ -114,7 +116,10 @@
 
         <!-- Wadah Produk -->
         <div id="daftarProduk" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            <!-- Diisi otomatis oleh JavaScript -->
+            <div class="col-span-full text-center py-12 text-neutral-400">
+                <div class="inline-block w-7 h-7 border-2 border-sky-400 border-t-transparent rounded-full animate-spin mb-3"></div>
+                <p>Memuat katalog terbaru dari database...</p>
+            </div>
         </div>
     </main>
 
@@ -137,72 +142,44 @@
         <span class="hidden group-hover:inline-block pr-2 text-sm font-bold whitespace-nowrap">Chat WA</span>
     </a>
 
-    <!-- Logika JavaScript -->
+    <!-- Logika JavaScript & Koneksi Supabase -->
     <script>
-        // Data contoh (nanti kita pindahkan ke database online Supabase)
-        const dataProduk = [
-            {
-                id: 1,
-                nama: "Lenovo ThinkPad X280 (Second Mulus)",
-                kategori: "Laptop Second",
-                harga: 3850000,
-                stok: 2,
-                keterangan: "Garansi 30 Hari",
-                gambar: "https://placehold.co/400x300/171717/38bdf8?text=ThinkPad+X280"
-            },
-            {
-                id: 2,
-                nama: "HP EliteBook 840 G5 (Second)",
-                kategori: "Laptop Second",
-                harga: 4650000,
-                stok: 1,
-                keterangan: "Garansi 30 Hari",
-                gambar: "https://placehold.co/400x300/171717/38bdf8?text=EliteBook+840"
-            },
-            {
-                id: 3,
-                nama: "Charger / Adaptor Laptop Universal",
-                kategori: "Aksesoris",
-                harga: 165000,
-                stok: 8,
-                keterangan: "Tersedia berbagai merk",
-                gambar: "https://placehold.co/400x300/171717/38bdf8?text=Charger+Laptop"
-            },
-            {
-                id: 4,
-                nama: "Mouse Wireless Silent Click",
-                kategori: "Aksesoris",
-                harga: 95000,
-                stok: 10,
-                keterangan: "Ready Stock",
-                gambar: "https://placehold.co/400x300/171717/38bdf8?text=Mouse+Wireless"
-            },
-            {
-                id: 5,
-                nama: "Service Laptop (Install, Bersih, Sparepart)",
-                kategori: "Service",
-                harga: 0,
-                stok: 99,
-                keterangan: "Diskon & Bergaransi",
-                gambar: "https://placehold.co/400x300/171717/f87171?text=Service+Laptop"
-            },
-            {
-                id: 6,
-                nama: "Service Printer (Infus, Tinta, Head)",
-                kategori: "Service",
-                harga: 0,
-                stok: 99,
-                keterangan: "Diskon & Bergaransi",
-                gambar: "https://placehold.co/400x300/171717/f87171?text=Service+Printer"
-            }
-        ];
+        // Konfigurasi Supabase Alesha Comp
+        const SUPABASE_URL = "https://kfwrcavbcmpkeuzmespk.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_sGjfV4e95CIGWm8Zq4EAuw_pPbwcVml";
+        const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
         const nomorWA = "6282138872797";
+        let dataProduk = [];
         let kategoriAktif = "Semua";
 
         function formatRupiah(angka) {
-            if (angka === 0) return "Tanya Harga / Promo";
-            return "Rp " + angka.toLocaleString("id-ID");
+            if (!angka || angka === 0) return "Tanya Harga / Promo";
+            return "Rp " + Number(angka).toLocaleString("id-ID");
+        }
+
+        // Ambil data langsung dari tabel 'produk' di Supabase
+        async function muatProduk() {
+            const wadah = document.getElementById("daftarProduk");
+            try {
+                const { data, error } = await db
+                    .from("produk")
+                    .select("*")
+                    .order("id", { ascending: false });
+
+                if (error) throw error;
+
+                dataProduk = data || [];
+                filterProduk();
+            } catch (err) {
+                console.error("Gagal memuat produk:", err);
+                wadah.innerHTML = `
+                    <div class="col-span-full text-center py-10 px-4 bg-red-950/30 border border-red-800/50 rounded-xl">
+                        <p class="text-red-400 font-semibold mb-1">Gagal terhubung ke database produk.</p>
+                        <p class="text-neutral-400 text-xs">Pastikan tabel <b>produk</b> sudah dibuat dan RLS Policy (SELECT) sudah diaktifkan di Supabase.</p>
+                    </div>
+                `;
+            }
         }
 
         function setKategori(kat, tombol) {
@@ -219,19 +196,25 @@
             wadah.innerHTML = "";
 
             if (list.length === 0) {
-                wadah.innerHTML = `<p class="text-neutral-500 col-span-full text-center py-10">Barang atau layanan tidak ditemukan.</p>`;
+                wadah.innerHTML = `<p class="text-neutral-500 col-span-full text-center py-10">Belum ada produk atau layanan yang cocok.</p>`;
                 return;
             }
 
             list.forEach(item => {
-                const isService = item.kategori === "Service";
-                const tersedia = item.stok > 0;
+                const kategori = item.kategori || "Lainnya";
+                const isService = kategori.toLowerCase().includes("service");
+                const stok = Number(item.stok) || 0;
+                const tersedia = stok > 0;
+                const keterangan = item.keterangan || (isService ? "Diskon & Bergaransi" : "Ready");
+                const gambar = item.gambar && item.gambar.trim() !== ""
+                    ? item.gambar
+                    : `https://placehold.co/400x300/171717/38bdf8?text=${encodeURIComponent(item.nama || "Alesha Comp")}`;
 
                 let badgeStok = "";
                 if (isService) {
                     badgeStok = `<span class="text-xs font-semibold text-red-400 bg-red-600/15 border border-red-500/30 px-2 py-0.5 rounded">Tersedia</span>`;
                 } else if (tersedia) {
-                    badgeStok = `<span class="text-xs font-semibold text-sky-400 bg-sky-400/10 border border-sky-400/30 px-2 py-0.5 rounded">Stok: ${item.stok}</span>`;
+                    badgeStok = `<span class="text-xs font-semibold text-sky-400 bg-sky-400/10 border border-sky-400/30 px-2 py-0.5 rounded">Stok: ${stok}</span>`;
                 } else {
                     badgeStok = `<span class="text-xs font-semibold text-red-400 bg-red-600/15 border border-red-500/30 px-2 py-0.5 rounded">Habis</span>`;
                 }
@@ -250,14 +233,14 @@
                     <div class="bg-neutral-900 rounded-xl border border-neutral-800 hover:border-red-600/60 overflow-hidden flex flex-col justify-between transition duration-300 group">
                         <div>
                             <div class="overflow-hidden bg-black relative">
-                                <img src="${item.gambar}" alt="${item.nama}" class="w-full h-44 object-cover group-hover:scale-105 transition duration-300">
+                                <img src="${gambar}" alt="${item.nama}" class="w-full h-44 object-cover group-hover:scale-105 transition duration-300">
                                 <span class="absolute top-2.5 left-2.5 bg-black/80 backdrop-blur text-[11px] font-semibold text-sky-400 border border-sky-400/40 px-2.5 py-0.5 rounded-full">
-                                    ${item.keterangan}
+                                    ${keterangan}
                                 </span>
                             </div>
                             <div class="p-4">
                                 <div class="flex justify-between items-center mb-2">
-                                    <span class="text-xs text-neutral-400 uppercase tracking-wider">${item.kategori}</span>
+                                    <span class="text-xs text-neutral-400 uppercase tracking-wider">${kategori}</span>
                                     ${badgeStok}
                                 </div>
                                 <h4 class="font-bold text-white mb-1 leading-snug">${item.nama}</h4>
@@ -275,14 +258,17 @@
         function filterProduk() {
             const kataKunci = document.getElementById("searchInput").value.toLowerCase();
             const hasil = dataProduk.filter(item => {
-                const cocokKategori = kategoriAktif === "Semua" || item.kategori === kategoriAktif;
-                const cocokCari = item.nama.toLowerCase().includes(kataKunci) || item.kategori.toLowerCase().includes(kataKunci);
+                const katItem = (item.kategori || "").toLowerCase();
+                const namaItem = (item.nama || "").toLowerCase();
+                const cocokKategori = kategoriAktif === "Semua" || katItem === kategoriAktif.toLowerCase();
+                const cocokCari = namaItem.includes(kataKunci) || katItem.includes(kataKunci);
                 return cocokKategori && cocokCari;
             });
             tampilkanProduk(hasil);
         }
 
-        tampilkanProduk(dataProduk);
+        // Jalankan saat halaman dibuka
+        muatProduk();
     </script>
 </body>
 </html>
