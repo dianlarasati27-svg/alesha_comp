@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alesha Comp - Katalog & Promo</title>
+    <!-- Menggunakan Tailwind CSS agar desain langsung rapi & responsif di HP -->
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans">
+
+    <!-- 1. Navbar (Header) -->
+    <nav class="bg-blue-700 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-wide">Alesha Comp</h1>
+            <a href="#katalog" class="bg-white text-blue-700 px-4 py-1.5 rounded-full text-sm font-semibold hover:bg-blue-50 transition">
+                Lihat Katalog
+            </a>
+        </div>
+    </nav>
+
+    <!-- 2. Bagian Promo Utama -->
+    <header class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white py-12 px-4">
+        <div class="max-w-6xl mx-auto text-center">
+            <span class="bg-yellow-400 text-gray-900 text-xs font-bold px-3 py-1 rounded-full uppercase">Promo Spesial</span>
+            <h2 class="text-3xl md:text-4xl font-bold mt-4 mb-2">Diskon Akhir Tahun Laptop & Aksesoris!</h2>
+            <p class="text-blue-100 max-w-xl mx-auto mb-6">Dapatkan potongan harga hingga Rp500.000 + gratis tas laptop untuk setiap pembelian unit tertentu.</p>
+            <a href="https://wa.me/6281234567890?text=Halo%20Alesha%20Comp,%20saya%20mau%20tanya%20promo%20dong" target="_blank" class="inline-block bg-green-500 hover:bg-green-600 text-white font-semibold px-6 py-3 rounded-lg shadow transition">
+                Tanya Promo via WhatsApp
+            </a>
+        </div>
+    </header>
+
+    <!-- 3. Katalog Barang -->
+    <main id="katalog" class="max-w-6xl mx-auto px-4 py-10">
+        <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+            <h3 class="text-2xl font-bold text-gray-800">Katalog Barang</h3>
+            <!-- Kolom Pencarian Sederhana -->
+            <input type="text" id="searchInput" onkeyup="cariBarang()" placeholder="Cari laptop, mouse, keyboard..." 
+                class="w-full md:w-72 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+
+        <!-- Wadah Produk (Diisi otomatis oleh JavaScript) -->
+        <div id="daftarProduk" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <!-- Kartu produk akan muncul di sini -->
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-300 text-center py-6 mt-10 text-sm">
+        &copy; 2026 Alesha Comp. Semua Hak Dilindungi.
+    </footer>
+
+    <!-- Logika JavaScript -->
+    <script>
+        // Data sementara (nanti kita pindahkan ke database online Supabase)
+        const dataProduk = [
+            {
+                id: 1,
+                nama: "Laptop ASUS VivoBook 14",
+                kategori: "Laptop",
+                harga: 7500000,
+                stok: 3,
+                gambar: "https://placehold.co/400x300/e2e8f0/1e293b?text=ASUS+VivoBook"
+            },
+            {
+                id: 2,
+                nama: "Mouse Wireless Logitech M170",
+                kategori: "Aksesoris",
+                harga: 115000,
+                stok: 12,
+                gambar: "https://placehold.co/400x300/e2e8f0/1e293b?text=Mouse+Logitech"
+            },
+            {
+                id: 3,
+                nama: "SSD NVMe 512GB V-Gen",
+                kategori: "Komponen",
+                harga: 580000,
+                stok: 0,
+                gambar: "https://placehold.co/400x300/e2e8f0/1e293b?text=SSD+512GB"
+            },
+            {
+                id: 4,
+                nama: "Keyboard Mechanical K2",
+                kategori: "Aksesoris",
+                harga: 350000,
+                stok: 5,
+                gambar: "https://placehold.co/400x300/e2e8f0/1e293b?text=Keyboard"
+            }
+        ];
+
+        // Ganti nomor WA ini dengan nomor WA Alesha Comp (awalan 62)
+        const nomorWA = "6281234567890";
+
+        function formatRupiah(angka) {
+            return "Rp " + angka.toLocaleString("id-ID");
+        }
+
+        function tampilkanProduk(list) {
+            const wadah = document.getElementById("daftarProduk");
+            wadah.innerHTML = "";
+
+            if (list.length === 0) {
+                wadah.innerHTML = `<p class="text-gray-500 col-span-full text-center py-8">Barang tidak ditemukan.</p>`;
+                return;
+            }
+
+            list.forEach(item => {
+                const tersedia = item.stok > 0;
+                const badgeStok = tersedia 
+                    ? `<span class="text-xs font-semibold text-green-700 bg-green-100 px-2 py-0.5 rounded">Stok: ${item.stok}</span>`
+                    : `<span class="text-xs font-semibold text-red-700 bg-red-100 px-2 py-0.5 rounded">Habis</span>`;
+
+                const pesanWA = encodeURIComponent(`Halo Alesha Comp, apakah *${item.nama}* (${formatRupiah(item.harga)}) masih tersedia?`);
+                const tombol = tersedia
+                    ? `<a href="https://wa.me/${nomorWA}?text=${pesanWA}" target="_blank" class="block w-full text-center bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg text-sm font-medium transition">Pesan via WA</a>`
+                    : `<button disabled class="block w-full text-center bg-gray-300 text-gray-500 py-2 rounded-lg text-sm font-medium cursor-not-allowed">Stok Habis</button>`;
+
+                wadah.innerHTML += `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden flex flex-col justify-between hover:shadow-md transition">
+                        <div>
+                            <img src="${item.gambar}" alt="${item.nama}" class="w-full h-44 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-xs text-gray-500 uppercase tracking-wider">${item.kategori}</span>
+                                    ${badgeStok}
+                                </div>
+                                <h4 class="font-bold text-gray-800 mb-1">${item.nama}</h4>
+                                <p class="text-blue-700 font-bold text-lg">${formatRupiah(item.harga)}</p>
+                            </div>
+                        </div>
+                        <div class="p-4 pt-0">
+                            ${tombol}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function cariBarang() {
+            const kataKunci = document.getElementById("searchInput").value.toLowerCase();
+            const hasil = dataProduk.filter(item => 
+                item.nama.toLowerCase().includes(kataKunci) || 
+                item.kategori.toLowerCase().includes(kataKunci)
+            );
+            tampilkanProduk(hasil);
+        }
+
+        // Jalankan saat halaman pertama kali dibuka
+        tampilkanProduk(dataProduk);
+    </script>
+</body>
+</html>
